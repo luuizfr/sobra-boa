@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sobra-boa-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sobraboa
+      POSTGRES_PASSWORD: sobraboa
+      POSTGRES_DB: sobraboa
+    ports:
+      - "5432:5432"
+    volumes:
+      - sobraboa_pgdata:/var/lib/postgresql/data
+
+volumes:
+  sobraboa_pgdata:
