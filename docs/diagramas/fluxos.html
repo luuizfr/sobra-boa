@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  body { margin: 0; font-family: Inter, system-ui, Arial, sans-serif; background: #ffffff; }
+  .box { width: 760px; padding: 20px 24px; }
+  .box h2 { font-size: 16px; color: #195030; margin: 0 0 10px; }
+</style>
+</head>
+<body>
+  <div class="box" id="f-doador">
+    <h2>Fluxo de navegação — Perfil Doador (estabelecimento)</h2>
+    <pre class="mermaid">
+flowchart TD
+  L[Login] --> P[Painel do doador]
+  P --> PB[Publicar doação]
+  PB --> P
+  P --> C[Confirmar retirada]
+  P --> H[Histórico e impacto]
+    </pre>
+  </div>
+
+  <div class="box" id="f-entidade">
+    <h2>Fluxo de navegação — Perfil Entidade</h2>
+    <pre class="mermaid">
+flowchart TD
+  CAD[Cadastro] --> AG[Aguardando aprovação]
+  AG -->|admin aprova| D[Doações disponíveis]
+  L[Login] --> D
+  D --> DET[Detalhe do lote]
+  DET --> R[Confirmar reserva]
+  R --> MR[Minhas reservas]
+  MR --> H[Histórico e impacto]
+    </pre>
+  </div>
+
+  <div class="box" id="f-admin">
+    <h2>Fluxo de navegação — Perfil Administrador</h2>
+    <pre class="mermaid">
+flowchart TD
+  L[Login] --> A[Aprovar entidades]
+  A -->|aprova / recusa| A
+  A --> H[Painel de impacto]
+    </pre>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "base",
+      themeVariables: {
+        primaryColor: "#dcf3e1",
+        primaryBorderColor: "#1f7f45",
+        primaryTextColor: "#14422 9".replace(" ",""),
+        lineColor: "#57b876",
+        fontFamily: "Inter, system-ui, Arial, sans-serif",
+      },
+    });
+  </script>
+</body>
+</html>

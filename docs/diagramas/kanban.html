@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, Arial, sans-serif; background: #f0faf2; color: #0f172a; }
+  #board { width: 1100px; padding: 24px; }
+  h1 { font-size: 20px; margin: 0 0 2px; color: #195030; }
+  .sub { color: #64748b; font-size: 13px; margin-bottom: 16px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .col { background: #fff; border: 1px solid #dcf3e1; border-radius: 16px; padding: 12px; }
+  .col h2 { font-size: 14px; margin: 4px 6px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .count { background: #f0faf2; color: #1b6539; border-radius: 999px; font-size: 12px; padding: 2px 8px; }
+  .todo h2 { color: #334155; }
+  .doing h2 { color: #d98310; }
+  .done h2 { color: #1f7f45; }
+  .card { border: 1px solid #e3e6ee; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+  .card .top { display: flex; justify-content: space-between; gap: 8px; }
+  .code { font-weight: 800; font-size: 11px; color: #1f7f45; }
+  .title { font-size: 13px; font-weight: 600; margin: 3px 0 7px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 10px; padding: 1px 7px; border-radius: 999px; background: #f1f5f9; color: #475569; }
+  .must { background: #fee2e2; color: #b91c1c; }
+  .should { background: #fef3c7; color: #b45309; }
+  .could { background: #e0e7ff; color: #4338ca; }
+  .sp { background: #dcf3e1; color: #1b6539; }
+  .wip { margin-left: 6px; font-size: 11px; color: #d98310; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="board">
+  <h1>Sobra Boa — Quadro Kanban (fim da Sprint 1)</h1>
+  <div class="sub">Estado real ao fim da 2ª entrega · espelha o GitHub Projects do repositório · WIP de "Em Andamento" limitado a 2</div>
+  <div class="cols">
+    <div class="col todo">
+      <h2><span>📋 A Fazer</span><span class="count">6</span></h2>
+      <div class="card"><div class="top"><span class="code">US03</span></div><div class="title">Aprovação de entidade pelo administrador</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">3 SP</span><span class="tag">Sprint 2</span></div></div>
+      <div class="card"><div class="top"><span class="code">US06</span></div><div class="title">Reservar lote (entidade aprovada)</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">3 SP</span><span class="tag">Sprint 3</span></div></div>
+      <div class="card"><div class="top"><span class="code">US08</span></div><div class="title">Confirmar retirada</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">2 SP</span><span class="tag">Sprint 3</span></div></div>
+      <div class="card"><div class="top"><span class="code">US09</span></div><div class="title">Histórico e painel de impacto (kg/período)</div><div class="tags"><span class="tag should">Should</span><span class="tag sp">3 SP</span><span class="tag">Sprint 4</span></div></div>
+      <div class="card"><div class="top"><span class="code">US07</span></div><div class="title">Notificar doador por e-mail na reserva</div><div class="tags"><span class="tag should">Should</span><span class="tag sp">2 SP</span><span class="tag">Sprint 3</span></div></div>
+      <div class="card"><div class="top"><span class="code">US10</span></div><div class="title">Expiração automática de lote não retirado</div><div class="tags"><span class="tag could">Could</span><span class="tag sp">1 SP</span><span class="tag">Sprint 4</span></div></div>
+    </div>
+    <div class="col doing">
+      <h2><span>⚙️ Em Andamento <span class="wip">(WIP ≤ 2)</span></span><span class="count">2</span></h2>
+      <div class="card"><div class="top"><span class="code">US04</span></div><div class="title">Publicar doação</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">3 SP</span><span class="tag">Sprint 2</span></div></div>
+      <div class="card"><div class="top"><span class="code">US05</span></div><div class="title">Buscar e filtrar doações (bairro/categoria)</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">2 SP</span><span class="tag">Sprint 2</span></div></div>
+    </div>
+    <div class="col done">
+      <h2><span>✅ Concluído</span><span class="count">4</span></h2>
+      <div class="card"><div class="top"><span class="code">US12</span></div><div class="title">Ambiente e infraestrutura (Docker, Prisma)</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">2 SP</span><span class="tag">Sprint 1</span></div></div>
+      <div class="card"><div class="top"><span class="code">US01</span></div><div class="title">Cadastro com escolha de perfil</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">3 SP</span><span class="tag">Sprint 1</span></div></div>
+      <div class="card"><div class="top"><span class="code">US02</span></div><div class="title">Login com JWT</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">2 SP</span><span class="tag">Sprint 1</span></div></div>
+      <div class="card"><div class="top"><span class="code">US11</span></div><div class="title">Telas responsivas (desktop e celular)</div><div class="tags"><span class="tag must">Must</span><span class="tag sp">2 SP</span><span class="tag">Sprint 1</span></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

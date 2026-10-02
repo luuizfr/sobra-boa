@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#fff;color:#0f172a}
+  #id{width:900px;padding:28px}
+  .row{display:flex;gap:28px;align-items:center;margin-bottom:22px}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .nm{font-weight:800;font-size:34px;color:#1b6539}
+  .logo .nm b{color:#ef9f1f}
+  .tag{color:#64748b;font-size:14px}
+  h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin:0 0 10px}
+  .sw{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{width:120px;border:1px solid #e3e6ee;border-radius:10px;overflow:hidden;font-size:11px}
+  .chip .c{height:46px} .chip .l{padding:5px 8px}
+  .type .big{font-size:30px;font-weight:800} .type .md{font-size:18px;font-weight:600} .type .sm{font-size:14px;color:#475569}
+  .voz{background:#f0faf2;border:1px solid #dcf3e1;border-radius:12px;padding:12px 14px;font-size:13px;color:#195030}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+</style></head>
+<body>
+<div id="id">
+  <div class="row">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+        <path d="M10 30 h44 a22 22 0 0 1 -44 0 Z" fill="#2e9e57"/>
+        <path d="M6 30 h52" stroke="#1b6539" stroke-width="3" stroke-linecap="round"/>
+        <path d="M32 26 C 24 20, 26 10, 34 8 C 30 14, 36 18, 32 26 Z" fill="#57b876"/>
+        <circle cx="24" cy="22" r="3.2" fill="#f6b545"/><circle cx="40" cy="22" r="3.2" fill="#f6b545"/><circle cx="32" cy="20" r="3.2" fill="#ef9f1f"/>
+      </svg>
+      <div><div class="nm">Sobra<b>Boa</b></div><div class="tag">Comida boa não vira lixo</div></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <h3>Paleta de cores</h3>
+      <div class="sw">
+        <div class="chip"><div class="c" style="background:#2e9e57"></div><div class="l">Verde 500<br>#2e9e57</div></div>
+        <div class="chip"><div class="c" style="background:#1b6539"></div><div class="l">Verde 700<br>#1b6539</div></div>
+        <div class="chip"><div class="c" style="background:#ef9f1f"></div><div class="l">Âmbar 500<br>#ef9f1f</div></div>
+        <div class="chip"><div class="c" style="background:#f0faf2;border-bottom:1px solid #eee"></div><div class="l">Fundo<br>#f0faf2</div></div>
+        <div class="chip"><div class="c" style="background:#0f172a"></div><div class="l">Texto<br>#0f172a</div></div>
+      </div>
+      <h3 style="margin-top:18px">Tipografia</h3>
+      <div class="type">
+        <div class="big">Inter — Aa Bb Cc</div>
+        <div class="md">Títulos 700/800 · Texto 400/600</div>
+        <div class="sm">Boa legibilidade e contraste acessível (AA).</div>
+      </div>
+    </div>
+    <div>
+      <h3>Significado</h3>
+      <p class="sm">Tigela = alimento e acolhimento. Broto/vapor em âmbar = cuidado e comida boa. Verde = sustentabilidade e confiança.</p>
+      <h3 style="margin-top:18px">Tom de voz</h3>
+      <div class="voz">Acolhedor, direto e confiável. Fala de <b>cuidado</b> e <b>impacto</b> — "comida boa não vira lixo".</div>
+    </div>
+  </div>
+</div>
+</body></html>
