@@ -1,0 +1,98 @@
+// Schema inicial do Sobra Boa — MVP da 2ª entrega.
+// Banco: PostgreSQL · ORM: Prisma.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  DOADOR
+  ENTIDADE
+  ADMIN
+}
+
+enum StatusAprovacao {
+  PENDENTE
+  APROVADA
+  RECUSADA
+}
+
+enum StatusDoacao {
+  DISPONIVEL
+  RESERVADA
+  RETIRADA
+  EXPIRADA
+}
+
+model User {
+  id        String   @id @default(uuid())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  perfil    Perfil
+  createdAt DateTime @default(now())
+
+  establishment Establishment?
+  entity        Entity?
+}
+
+model Establishment {
+  id          String     @id @default(uuid())
+  razaoSocial String
+  cnpj        String     @unique
+  responsavel String
+  telefone    String?
+  endereco    String
+  bairro      String
+  user        User       @relation(fields: [userId], references: [id])
+  userId      String     @unique
+  donations   Donation[]
+  createdAt   DateTime   @default(now())
+}
+
+model Entity {
+  id           String          @id @default(uuid())
+  razaoSocial  String
+  cnpj         String          @unique
+  responsavel  String
+  telefone     String?
+  endereco     String
+  bairro       String
+  statusAprov  StatusAprovacao @default(PENDENTE)
+  user         User            @relation(fields: [userId], references: [id])
+  userId       String          @unique
+  reservations Reservation[]
+  createdAt    DateTime        @default(now())
+}
+
+model Donation {
+  id              String        @id @default(uuid())
+  alimento        String
+  categoria       String
+  quantidade      String
+  validade        String
+  conservacao     String
+  bairro          String
+  janelaInicio    String
+  janelaFim       String
+  status          StatusDoacao  @default(DISPONIVEL)
+  establishment   Establishment @relation(fields: [establishmentId], references: [id])
+  establishmentId String
+  reservation     Reservation?
+  createdAt       DateTime      @default(now())
+}
+
+model Reservation {
+  id         String       @id @default(uuid())
+  donation   Donation     @relation(fields: [donationId], references: [id])
+  donationId String       @unique
+  entity     Entity       @relation(fields: [entityId], references: [id])
+  entityId   String
+  status     StatusDoacao @default(RESERVADA)
+  createdAt  DateTime     @default(now())
+}
