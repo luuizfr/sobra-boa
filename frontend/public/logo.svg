@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sobra Boa">
+  <!-- Tigela (alimento / acolhimento) -->
+  <path d="M10 30 h44 a22 22 0 0 1 -44 0 Z" fill="#2e9e57"/>
+  <path d="M6 30 h52" stroke="#1b6539" stroke-width="3" stroke-linecap="round"/>
+  <!-- Vapor / broto (cuidado, comida boa) -->
+  <path d="M32 26 C 24 20, 26 10, 34 8 C 30 14, 36 18, 32 26 Z" fill="#57b876"/>
+  <circle cx="24" cy="22" r="3.2" fill="#f6b545"/>
+  <circle cx="40" cy="22" r="3.2" fill="#f6b545"/>
+  <circle cx="32" cy="20" r="3.2" fill="#ef9f1f"/>
+</svg>
