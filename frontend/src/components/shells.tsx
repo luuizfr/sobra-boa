@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "./Logo";
+import { useAuth } from "../lib/auth";
 
-/** Layout das páginas públicas (landing, login, cadastro, aguardando). */
+/** Layout das páginas públicas (landing, login, cadastro). */
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
@@ -18,7 +19,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <main>{children}</main>
       <footer className="border-t border-marca-100 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-6 text-center text-xs text-slate-400">
-          Sobra Boa · Protótipo — PI Programação Web · Grupo Prato Cheio · PUC-Campinas
+          Sobra Boa · PI Programação Web · Grupo Prato Cheio · PUC-Campinas
         </div>
       </footer>
     </div>
@@ -28,39 +29,43 @@ export function PublicShell({ children }: { children: ReactNode }) {
 type NavItem = { to: string; label: string };
 
 const navPorPerfil: Record<string, NavItem[]> = {
-  doador: [
+  DOADOR: [
     { to: "/doador", label: "Painel" },
     { to: "/doador/publicar", label: "Publicar doação" },
     { to: "/doador/confirmar", label: "Confirmar retirada" },
     { to: "/impacto", label: "Histórico e impacto" },
   ],
-  entidade: [
+  ENTIDADE: [
     { to: "/entidade/doacoes", label: "Doações disponíveis" },
     { to: "/entidade/reservas", label: "Minhas reservas" },
     { to: "/impacto", label: "Histórico e impacto" },
   ],
-  admin: [
+  ADMIN: [
     { to: "/admin/entidades", label: "Aprovar entidades" },
     { to: "/impacto", label: "Painel de impacto" },
   ],
 };
 
-const perfilLabel: Record<string, string> = {
-  doador: "Padaria Pão Nosso · doador",
-  entidade: "Casa Mãos Dadas · entidade",
-  admin: "Administração",
-};
+const rotuloPerfil: Record<string, string> = { DOADOR: "doador", ENTIDADE: "entidade", ADMIN: "admin" };
 
 /** Layout das páginas internas (autenticadas), com navegação por perfil. */
 export function AppShell({
   perfil,
   children,
 }: {
-  perfil: "doador" | "entidade" | "admin";
+  perfil: "DOADOR" | "ENTIDADE" | "ADMIN";
   children: ReactNode;
 }) {
   const loc = useLocation();
+  const navigate = useNavigate();
+  const { usuario, sair } = useAuth();
   const items = navPorPerfil[perfil];
+
+  function fazerLogout() {
+    sair();
+    navigate("/");
+  }
+
   return (
     <div className="min-h-screen md:flex">
       {/* Sidebar (desktop) */}
@@ -89,10 +94,15 @@ export function AppShell({
         <header className="flex items-center justify-between border-b border-marca-100 bg-white px-4 py-3">
           <div className="md:hidden"><Logo size={30} /></div>
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-sm text-slate-500 sm:inline">{perfilLabel[perfil]}</span>
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-marca-100 font-bold text-marca-700">
-              {perfil[0].toUpperCase()}
+            <span className="hidden text-sm text-slate-500 sm:inline">
+              {usuario?.nome} · {rotuloPerfil[perfil]}
             </span>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-marca-100 font-bold text-marca-700">
+              {(usuario?.nome ?? perfil)[0].toUpperCase()}
+            </span>
+            <button onClick={fazerLogout} className="rounded-xl border border-marca-200 px-3 py-1.5 text-sm font-semibold text-marca-700 hover:bg-marca-50">
+              Sair
+            </button>
           </div>
         </header>
 

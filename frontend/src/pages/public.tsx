@@ -1,13 +1,20 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { PublicShell } from "../components/shells";
 import { Card, Btn, Field, inputCls } from "../components/ui";
 import { Logo } from "../components/Logo";
-import { impacto } from "../data/mock";
+import { useAuth } from "../lib/auth";
+import { homeDoUsuario } from "../components/ProtectedRoute";
+import { api, type Estatisticas } from "../lib/api";
 
 export function Landing() {
+  const [stats, setStats] = useState<Estatisticas | null>(null);
+  useEffect(() => {
+    api.get<Estatisticas>("/stats").then(setStats).catch(() => setStats(null));
+  }, []);
+
   return (
     <PublicShell>
-      {/* Hero */}
       <section className="bg-gradient-to-b from-marca-50 to-white">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 md:grid-cols-2">
           <div>
@@ -28,31 +35,29 @@ export function Landing() {
             </div>
           </div>
 
-          {/* Contador de impacto (dados fictícios de demonstração) */}
+          {/* Contador de impacto — dados REAIS vindos da API (/stats) */}
           <div className="rounded-2xl bg-marca-600 p-6 text-white shadow-sm">
             <p className="text-sm text-marca-100">Já resgatamos</p>
-            <p className="text-6xl font-extrabold">{impacto.kgResgatados.toLocaleString("pt-BR")} kg</p>
-            <p className="text-marca-100">de alimento que iria para o lixo*</p>
+            <p className="text-6xl font-extrabold">{stats ? stats.kgResgatados.toLocaleString("pt-BR") : "—"} kg</p>
+            <p className="text-marca-100">de alimento que iria para o lixo</p>
             <div className="mt-5 grid grid-cols-3 gap-3 text-center">
               <div className="rounded-xl bg-white/10 p-3">
-                <div className="text-2xl font-bold">{impacto.doacoes}</div>
+                <div className="text-2xl font-bold">{stats?.doacoes ?? "—"}</div>
                 <div className="text-xs text-marca-100">doações</div>
               </div>
               <div className="rounded-xl bg-white/10 p-3">
-                <div className="text-2xl font-bold">{impacto.entidades}</div>
+                <div className="text-2xl font-bold">{stats?.entidades ?? "—"}</div>
                 <div className="text-xs text-marca-100">entidades</div>
               </div>
               <div className="rounded-xl bg-white/10 p-3">
-                <div className="text-2xl font-bold">{impacto.estabelecimentos}</div>
+                <div className="text-2xl font-bold">{stats?.estabelecimentos ?? "—"}</div>
                 <div className="text-xs text-marca-100">doadores</div>
               </div>
             </div>
-            <p className="mt-3 text-[11px] text-marca-100/80">*números ilustrativos do protótipo</p>
           </div>
         </div>
       </section>
 
-      {/* Como funciona */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="text-center text-2xl font-bold text-slate-800">Como funciona</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -77,6 +82,27 @@ export function Landing() {
 }
 
 export function Login() {
+  const { entrar } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setErro("");
+    setEnviando(true);
+    try {
+      const u = await entrar(email, senha);
+      navigate(homeDoUsuario(u));
+    } catch (err) {
+      setErro((err as Error).message || "Não foi possível entrar.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   return (
     <PublicShell>
       <div className="mx-auto grid min-h-[70vh] max-w-md place-items-center px-4 py-10">
@@ -86,12 +112,22 @@ export function Login() {
             <h1 className="mt-3 text-xl font-bold text-slate-800">Entrar</h1>
             <p className="text-sm text-slate-500">Acesse sua conta Sobra Boa</p>
           </div>
-          <form className="space-y-4">
-            <Field label="E-mail"><input className={inputCls} type="email" placeholder="voce@exemplo.com" /></Field>
-            <Field label="Senha"><input className={inputCls} type="password" placeholder="••••••••" /></Field>
-            <Btn to="/doador" variant="primary" className="w-full">Entrar</Btn>
+          <form className="space-y-4" onSubmit={onSubmit}>
+            <Field label="E-mail">
+              <input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@exemplo.com" required />
+            </Field>
+            <Field label="Senha">
+              <input className={inputCls} type="password" value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="••••••••" required />
+            </Field>
+            {erro && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{erro}</p>}
+            <button type="submit" disabled={enviando} className="w-full rounded-xl bg-marca-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-marca-700 disabled:opacity-60">
+              {enviando ? "Entrando…" : "Entrar"}
+            </button>
           </form>
-          <p className="mt-4 text-center text-sm text-slate-500">
+          <p className="mt-4 text-center text-xs text-slate-400">
+            Teste: contato@paonosso.com · contato@maosdadas.org · admin@sobraboa.org (senha: senha123)
+          </p>
+          <p className="mt-2 text-center text-sm text-slate-500">
             Não tem conta? <Link to="/cadastro" className="font-semibold text-marca-700">Cadastre-se</Link>
           </p>
         </Card>
@@ -101,6 +137,41 @@ export function Login() {
 }
 
 export function Cadastro() {
+  const { cadastrar } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [perfil, setPerfil] = useState<"DOADOR" | "ENTIDADE">(params.get("perfil") === "entidade" ? "ENTIDADE" : "DOADOR");
+  const [form, setForm] = useState({
+    nome: "", razaoSocial: "", cnpj: "", responsavel: "", telefone: "", email: "", senha: "", endereco: "", bairro: "",
+  });
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const set = (k: string) => (e: any) => setForm({ ...form, [k]: e.target.value });
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setErro("");
+    setEnviando(true);
+    try {
+      const u = await cadastrar({ ...form, perfil });
+      navigate(homeDoUsuario(u));
+    } catch (err) {
+      setErro((err as Error).message || "Não foi possível cadastrar.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  const opcao = (valor: "DOADOR" | "ENTIDADE", titulo: string, desc: string) => (
+    <label className={`cursor-pointer rounded-2xl border-2 p-4 ${perfil === valor ? "border-marca-500 bg-marca-50" : "border-slate-200 hover:border-acolhe-400"}`}>
+      <div className="flex items-center justify-between">
+        <span className={`font-semibold ${perfil === valor ? "text-marca-700" : "text-slate-700"}`}>{titulo}</span>
+        <input type="radio" name="perfil" checked={perfil === valor} onChange={() => setPerfil(valor)} className="accent-marca-600" />
+      </div>
+      <p className="mt-1 text-xs text-slate-500">{desc}</p>
+    </label>
+  );
+
   return (
     <PublicShell>
       <div className="mx-auto max-w-2xl px-4 py-10">
@@ -108,37 +179,32 @@ export function Cadastro() {
           <h1 className="text-xl font-bold text-slate-800">Criar conta</h1>
           <p className="text-sm text-slate-500">Escolha o perfil e preencha os dados</p>
 
-          {/* Escolha de perfil */}
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <label className="cursor-pointer rounded-2xl border-2 border-marca-500 bg-marca-50 p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-marca-700">Estabelecimento</span>
-                <input type="radio" name="perfil" defaultChecked className="accent-marca-600" />
-              </div>
-              <p className="mt-1 text-xs text-slate-500">Padaria, mercado, restaurante que quer doar excedentes.</p>
-            </label>
-            <label className="cursor-pointer rounded-2xl border-2 border-slate-200 p-4 hover:border-acolhe-400">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-700">Entidade social</span>
-                <input type="radio" name="perfil" className="accent-acolhe-500" />
-              </div>
-              <p className="mt-1 text-xs text-slate-500">ONG, banco de alimentos, cozinha comunitária que recebe.</p>
-            </label>
+            {opcao("DOADOR", "Estabelecimento", "Padaria, mercado, restaurante que quer doar excedentes.")}
+            {opcao("ENTIDADE", "Entidade social", "ONG, banco de alimentos, cozinha comunitária que recebe.")}
           </div>
 
-          <form className="mt-5 grid gap-4 sm:grid-cols-2">
-            <Field label="Razão social / Nome"><input className={inputCls} placeholder="Nome do estabelecimento ou entidade" /></Field>
-            <Field label="CNPJ"><input className={inputCls} placeholder="00.000.000/0000-00" /></Field>
-            <Field label="Responsável"><input className={inputCls} placeholder="Nome do responsável" /></Field>
-            <Field label="Telefone"><input className={inputCls} placeholder="(19) 90000-0000" /></Field>
-            <Field label="E-mail"><input className={inputCls} type="email" placeholder="contato@exemplo.com" /></Field>
-            <Field label="Senha"><input className={inputCls} type="password" placeholder="••••••••" /></Field>
-            <div className="sm:col-span-2"><Field label="Endereço"><input className={inputCls} placeholder="Rua, número, bairro, cidade" /></Field></div>
-            <div className="sm:col-span-2 flex items-center justify-between rounded-xl bg-acolhe-400/10 p-3 text-xs text-acolhe-600">
-              Entidades passam por aprovação do administrador antes de reservar doações.
-            </div>
+          <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
+            <Field label="Nome de exibição"><input className={inputCls} value={form.nome} onChange={set("nome")} required placeholder="Nome curto" /></Field>
+            <Field label="Razão social / Nome"><input className={inputCls} value={form.razaoSocial} onChange={set("razaoSocial")} required placeholder="Nome completo" /></Field>
+            <Field label="CNPJ"><input className={inputCls} value={form.cnpj} onChange={set("cnpj")} required placeholder="00.000.000/0000-00" /></Field>
+            <Field label="Responsável"><input className={inputCls} value={form.responsavel} onChange={set("responsavel")} required placeholder="Nome do responsável" /></Field>
+            <Field label="Telefone"><input className={inputCls} value={form.telefone} onChange={set("telefone")} placeholder="(19) 90000-0000" /></Field>
+            <Field label="Bairro"><input className={inputCls} value={form.bairro} onChange={set("bairro")} required placeholder="Ex.: Cambuí" /></Field>
+            <div className="sm:col-span-2"><Field label="Endereço"><input className={inputCls} value={form.endereco} onChange={set("endereco")} required placeholder="Rua, número, cidade" /></Field></div>
+            <Field label="E-mail"><input className={inputCls} type="email" value={form.email} onChange={set("email")} required placeholder="contato@exemplo.com" /></Field>
+            <Field label="Senha"><input className={inputCls} type="password" value={form.senha} onChange={set("senha")} required minLength={6} placeholder="mín. 6 caracteres" /></Field>
+
+            {perfil === "ENTIDADE" && (
+              <div className="sm:col-span-2 rounded-xl bg-acolhe-400/10 p-3 text-xs text-acolhe-600">
+                Entidades passam por aprovação do administrador antes de reservar doações.
+              </div>
+            )}
+            {erro && <p className="sm:col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{erro}</p>}
             <div className="sm:col-span-2">
-              <Btn to="/entidade/aguardando" variant="primary" className="w-full">Criar conta</Btn>
+              <button type="submit" disabled={enviando} className="w-full rounded-xl bg-marca-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-marca-700 disabled:opacity-60">
+                {enviando ? "Criando…" : "Criar conta"}
+              </button>
             </div>
           </form>
         </Card>
@@ -157,7 +223,6 @@ export function AguardandoAprovacao() {
           <p className="mt-2 text-sm text-slate-600">
             Sua entidade foi cadastrada e está <strong>aguardando aprovação</strong> do administrador.
             Assim que for aprovada, você poderá ver e reservar as doações disponíveis.
-            Avisaremos por e-mail.
           </p>
           <div className="mt-5"><Btn to="/" variant="soft">Voltar ao início</Btn></div>
         </Card>
