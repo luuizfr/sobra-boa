@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"/>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#fff}
+  #box{width:900px;padding:24px}
+  h2{font-size:17px;color:#195030;margin:0 0 12px}
+</style></head>
+<body>
+<div id="box">
+  <h2>Sobra Boa — Modelo de Dados (MER/DER)</h2>
+  <pre class="mermaid">
+erDiagram
+  USER ||--o| ESTABLISHMENT : "possui (1:1)"
+  USER ||--o| ENTITY : "possui (1:1)"
+  ESTABLISHMENT ||--o{ DONATION : "publica (1:N)"
+  ENTITY ||--o{ RESERVATION : "faz (1:N)"
+  DONATION ||--o| RESERVATION : "tem (1:1)"
+
+  USER {
+    uuid id PK
+    string nome
+    string email UK
+    string senhaHash
+    enum perfil "DOADOR|ENTIDADE|ADMIN"
+  }
+  ESTABLISHMENT {
+    uuid id PK
+    uuid userId FK
+    string razaoSocial
+    string cnpj UK
+    string bairro
+  }
+  ENTITY {
+    uuid id PK
+    uuid userId FK
+    string razaoSocial
+    string cnpj UK
+    enum statusAprov "PENDENTE|APROVADA|RECUSADA"
+  }
+  DONATION {
+    uuid id PK
+    uuid establishmentId FK
+    string alimento
+    string categoria
+    float pesoKg
+    enum status "DISPONIVEL|RESERVADA|RETIRADA|EXPIRADA"
+    datetime retiradaEm
+  }
+  RESERVATION {
+    uuid id PK
+    uuid donationId FK "UK"
+    uuid entityId FK
+    enum status
+    datetime createdAt
+  }
+  </pre>
+</div>
+<script>
+  mermaid.initialize({ startOnLoad:true, theme:"base",
+    themeVariables:{ primaryColor:"#eaf6ee", primaryBorderColor:"#1f7f45", lineColor:"#57b876",
+      fontFamily:"Inter, system-ui, Arial, sans-serif" } });
+</script>
+</body></html>
