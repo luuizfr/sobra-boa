@@ -5,6 +5,10 @@ import * as bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  // Limpa dados transacionais para o seed ser idempotente
+  await prisma.reservation.deleteMany();
+  await prisma.donation.deleteMany();
+
   const senhaHash = await bcrypt.hash("senha123", 10);
 
   // Administrador
@@ -31,8 +35,8 @@ async function main() {
     include: { establishment: true },
   });
 
-  // Entidade (aprovada) + entidade (pendente)
-  await prisma.user.upsert({
+  // Entidade aprovada
+  const entidade = await prisma.user.upsert({
     where: { email: "contato@maosdadas.org" },
     update: {},
     create: {
@@ -45,8 +49,10 @@ async function main() {
         },
       },
     },
+    include: { entity: true },
   });
 
+  // Entidade pendente (para a tela do admin ter o que aprovar)
   await prisma.user.upsert({
     where: { email: "contato@semear.org" },
     update: {},
@@ -62,16 +68,29 @@ async function main() {
     },
   });
 
-  // Doações de exemplo
   const estabId = doador.establishment!.id;
-  const lotes = [
-    { alimento: "Pães do dia (francês e caseiro)", categoria: "Pães e massas", quantidade: "~8 kg", validade: "Hoje", conservacao: "Ambiente", bairro: "Cambuí", janelaInicio: "18:00", janelaFim: "20:00" },
-    { alimento: "Bananas e maçãs fora do padrão", categoria: "Hortifrúti", quantidade: "~12 kg", validade: "2 dias", conservacao: "Ambiente", bairro: "Taquaral", janelaInicio: "17:00", janelaFim: "19:00" },
-    { alimento: "Marmitas de almoço não vendidas", categoria: "Refeição pronta", quantidade: "15 porções", validade: "Hoje", conservacao: "Refrigerado", bairro: "Centro", janelaInicio: "15:00", janelaFim: "16:00" },
+
+  // Doações DISPONÍVEIS
+  const disponiveis = [
+    { alimento: "Pães do dia (francês e caseiro)", categoria: "Pães e massas", quantidade: "~8 kg", pesoKg: 8, validade: "Hoje", conservacao: "Ambiente", bairro: "Cambuí", janelaInicio: "18:00", janelaFim: "20:00" },
+    { alimento: "Bananas e maçãs fora do padrão", categoria: "Hortifrúti", quantidade: "~12 kg", pesoKg: 12, validade: "2 dias", conservacao: "Ambiente", bairro: "Taquaral", janelaInicio: "17:00", janelaFim: "19:00" },
+    { alimento: "Marmitas de almoço não vendidas", categoria: "Refeição pronta", quantidade: "15 porções", pesoKg: 9, validade: "Hoje", conservacao: "Refrigerado", bairro: "Centro", janelaInicio: "15:00", janelaFim: "16:00" },
   ];
-  for (const l of lotes) {
+  for (const l of disponiveis) {
     await prisma.donation.create({ data: { ...l, establishmentId: estabId, status: "DISPONIVEL" } });
   }
+
+  // Uma doação já RETIRADA (histórico/impacto com dado real)
+  const retirada = await prisma.donation.create({
+    data: {
+      alimento: "Pães integrais", categoria: "Pães e massas", quantidade: "~6 kg", pesoKg: 6,
+      validade: "—", conservacao: "Ambiente", bairro: "Cambuí", janelaInicio: "18:00", janelaFim: "20:00",
+      establishmentId: estabId, status: "RETIRADA", retiradaEm: new Date(),
+    },
+  });
+  await prisma.reservation.create({
+    data: { donationId: retirada.id, entityId: entidade.entity!.id, status: "RETIRADA" },
+  });
 
   console.log("Seed concluído.");
 }

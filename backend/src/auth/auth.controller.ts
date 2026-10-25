@@ -1,7 +1,9 @@
-import { Body, Controller, Post } from "@nestjs/common";
-import { ApiTags, ApiOperation } from "@nestjs/swagger";
+import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
+import { AuthGuard } from "@nestjs/passport";
+import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { AuthService } from "./auth.service";
 import { LoginDto, RegisterDto } from "./dto";
+import { GetUser } from "../common/get-user.decorator";
 
 @ApiTags("auth")
 @Controller("auth")
@@ -9,7 +11,7 @@ export class AuthController {
   constructor(private auth: AuthService) {}
 
   @Post("register")
-  @ApiOperation({ summary: "Cadastra um usuário (doador, entidade ou admin) e retorna o JWT" })
+  @ApiOperation({ summary: "Cadastra usuário (cria também o perfil doador/entidade) e retorna o JWT" })
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
   }
@@ -18,5 +20,13 @@ export class AuthController {
   @ApiOperation({ summary: "Autentica por e-mail e senha e retorna o JWT" })
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
+  }
+
+  @Get("me")
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard("jwt"))
+  @ApiOperation({ summary: "Retorna o usuário autenticado e seu perfil" })
+  me(@GetUser() user: { id: string }) {
+    return this.auth.me(user.id);
   }
 }

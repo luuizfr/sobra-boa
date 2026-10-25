@@ -1,4 +1,4 @@
-// Schema inicial do Sobra Boa — MVP da 2ª entrega.
+// Schema do Sobra Boa — 3ª entrega (consolidado).
 // Banco: PostgreSQL · ORM: Prisma.
 
 generator client {
@@ -75,12 +75,14 @@ model Donation {
   alimento        String
   categoria       String
   quantidade      String
+  pesoKg          Float?
   validade        String
   conservacao     String
   bairro          String
   janelaInicio    String
   janelaFim       String
   status          StatusDoacao  @default(DISPONIVEL)
+  retiradaEm      DateTime?
   establishment   Establishment @relation(fields: [establishmentId], references: [id])
   establishmentId String
   reservation     Reservation?

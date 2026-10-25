@@ -1,5 +1,5 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsNotEmpty, IsNumber, IsOptional, Min } from "class-validator";
 
 export class CreateDonationDto {
   @ApiProperty({ example: "Pães do dia (francês e caseiro)" })
@@ -8,8 +8,11 @@ export class CreateDonationDto {
   @ApiProperty({ example: "Pães e massas" })
   @IsNotEmpty() categoria!: string;
 
-  @ApiProperty({ example: "~8 kg" })
+  @ApiProperty({ example: "~8 kg / 15 porções" })
   @IsNotEmpty() quantidade!: string;
+
+  @ApiPropertyOptional({ example: 8 })
+  @IsOptional() @IsNumber() @Min(0) pesoKg?: number;
 
   @ApiProperty({ example: "Hoje" })
   @IsNotEmpty() validade!: string;
@@ -25,7 +28,4 @@ export class CreateDonationDto {
 
   @ApiProperty({ example: "20:00" })
   @IsNotEmpty() janelaFim!: string;
-
-  @ApiProperty({ example: "estab-uuid-do-doador" })
-  @IsNotEmpty() establishmentId!: string;
 }
