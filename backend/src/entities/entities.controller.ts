@@ -1,6 +1,9 @@
 import { Controller, Get, Param, Patch, Query, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  ApiBearerAuth, ApiOperation, ApiTags,
+  ApiForbiddenResponse, ApiNotFoundResponse, ApiUnauthorizedResponse,
+} from "@nestjs/swagger";
 import { Perfil, StatusAprovacao } from "@prisma/client";
 import { Roles } from "../auth/roles.decorator";
 import { RolesGuard } from "../auth/roles.guard";
@@ -8,6 +11,8 @@ import { EntitiesService } from "./entities.service";
 
 @ApiTags("entities")
 @ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
+@ApiForbiddenResponse({ description: "Requer perfil ADMIN" })
 @UseGuards(AuthGuard("jwt"), RolesGuard)
 @Controller("entities")
 export class EntitiesController {
@@ -23,6 +28,7 @@ export class EntitiesController {
   @Patch(":id/aprovar")
   @Roles(Perfil.ADMIN)
   @ApiOperation({ summary: "Aprova uma entidade (admin)" })
+  @ApiNotFoundResponse({ description: "Entidade não encontrada" })
   aprovar(@Param("id") id: string) {
     return this.entities.definirStatus(id, "APROVADA");
   }
@@ -30,6 +36,7 @@ export class EntitiesController {
   @Patch(":id/recusar")
   @Roles(Perfil.ADMIN)
   @ApiOperation({ summary: "Recusa uma entidade (admin)" })
+  @ApiNotFoundResponse({ description: "Entidade não encontrada" })
   recusar(@Param("id") id: string) {
     return this.entities.definirStatus(id, "RECUSADA");
   }

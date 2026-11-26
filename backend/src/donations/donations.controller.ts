@@ -1,6 +1,9 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  ApiBearerAuth, ApiOperation, ApiTags,
+  ApiBadRequestResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiUnauthorizedResponse,
+} from "@nestjs/swagger";
 import { Perfil } from "@prisma/client";
 import { Roles } from "../auth/roles.decorator";
 import { RolesGuard } from "../auth/roles.guard";
@@ -24,6 +27,8 @@ export class DonationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.DOADOR)
   @ApiOperation({ summary: "Lista as doações do doador autenticado" })
+  @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
+  @ApiForbiddenResponse({ description: "Requer perfil DOADOR" })
   minhas(@GetUser() user: { id: string }) {
     return this.donations.listarMinhas(user.id);
   }
@@ -33,6 +38,9 @@ export class DonationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.DOADOR)
   @ApiOperation({ summary: "Cria uma doação (perfil DOADOR)" })
+  @ApiBadRequestResponse({ description: "Dados inválidos ou estabelecimento não cadastrado" })
+  @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
+  @ApiForbiddenResponse({ description: "Requer perfil DOADOR" })
   criar(@GetUser() user: { id: string }, @Body() dto: CreateDonationDto) {
     return this.donations.criar(user.id, dto);
   }
@@ -42,6 +50,10 @@ export class DonationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.DOADOR)
   @ApiOperation({ summary: "Confirma a retirada de um lote reservado (perfil DOADOR)" })
+  @ApiBadRequestResponse({ description: "A doação precisa estar reservada" })
+  @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
+  @ApiForbiddenResponse({ description: "Doação de outro estabelecimento ou perfil inválido" })
+  @ApiNotFoundResponse({ description: "Doação não encontrada" })
   confirmar(@GetUser() user: { id: string }, @Param("id") id: string) {
     return this.donations.confirmarRetirada(user.id, id);
   }

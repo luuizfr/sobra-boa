@@ -1,6 +1,9 @@
 import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { ApiBearerAuth, ApiOperation, ApiProperty, ApiTags } from "@nestjs/swagger";
+import {
+  ApiBearerAuth, ApiOperation, ApiProperty, ApiTags,
+  ApiBadRequestResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiUnauthorizedResponse,
+} from "@nestjs/swagger";
 import { IsNotEmpty } from "class-validator";
 import { Perfil } from "@prisma/client";
 import { Roles } from "../auth/roles.decorator";
@@ -24,6 +27,10 @@ export class ReservationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.ENTIDADE)
   @ApiOperation({ summary: "Reserva um lote (perfil ENTIDADE aprovada)" })
+  @ApiBadRequestResponse({ description: "Lote indisponível ou entidade não cadastrada" })
+  @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
+  @ApiForbiddenResponse({ description: "Entidade ainda não aprovada ou perfil inválido" })
+  @ApiNotFoundResponse({ description: "Doação não encontrada" })
   criar(@GetUser() user: { id: string }, @Body() dto: CreateReservationDto) {
     return this.reservations.criar(user.id, dto.donationId);
   }
@@ -33,6 +40,8 @@ export class ReservationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.ENTIDADE)
   @ApiOperation({ summary: "Lista as reservas da entidade autenticada" })
+  @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
+  @ApiForbiddenResponse({ description: "Requer perfil ENTIDADE" })
   minhas(@GetUser() user: { id: string }) {
     return this.reservations.listarMinhas(user.id);
   }
