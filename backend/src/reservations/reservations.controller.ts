@@ -2,6 +2,7 @@ import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
 import {
   ApiBearerAuth, ApiOperation, ApiProperty, ApiTags,
+  ApiOkResponse, ApiCreatedResponse,
   ApiBadRequestResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { IsNotEmpty } from "class-validator";
@@ -27,6 +28,7 @@ export class ReservationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.ENTIDADE)
   @ApiOperation({ summary: "Reserva um lote (perfil ENTIDADE aprovada)" })
+  @ApiCreatedResponse({ description: "Reserva criada (lote → RESERVADA)" })
   @ApiBadRequestResponse({ description: "Lote indisponível ou entidade não cadastrada" })
   @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
   @ApiForbiddenResponse({ description: "Entidade ainda não aprovada ou perfil inválido" })
@@ -40,6 +42,7 @@ export class ReservationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.ENTIDADE)
   @ApiOperation({ summary: "Lista as reservas da entidade autenticada" })
+  @ApiOkResponse({ description: "Reservas da entidade" })
   @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
   @ApiForbiddenResponse({ description: "Requer perfil ENTIDADE" })
   minhas(@GetUser() user: { id: string }) {

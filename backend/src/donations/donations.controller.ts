@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@ne
 import { AuthGuard } from "@nestjs/passport";
 import {
   ApiBearerAuth, ApiOperation, ApiTags,
+  ApiOkResponse, ApiCreatedResponse,
   ApiBadRequestResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { Perfil } from "@prisma/client";
@@ -18,6 +19,7 @@ export class DonationsController {
 
   @Get()
   @ApiOperation({ summary: "Lista doações disponíveis (filtro por bairro e categoria)" })
+  @ApiOkResponse({ description: "Lista de doações disponíveis" })
   listar(@Query("bairro") bairro?: string, @Query("categoria") categoria?: string) {
     return this.donations.listarDisponiveis({ bairro, categoria });
   }
@@ -27,6 +29,7 @@ export class DonationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.DOADOR)
   @ApiOperation({ summary: "Lista as doações do doador autenticado" })
+  @ApiOkResponse({ description: "Doações do doador" })
   @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
   @ApiForbiddenResponse({ description: "Requer perfil DOADOR" })
   minhas(@GetUser() user: { id: string }) {
@@ -38,6 +41,7 @@ export class DonationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.DOADOR)
   @ApiOperation({ summary: "Cria uma doação (perfil DOADOR)" })
+  @ApiCreatedResponse({ description: "Doação criada" })
   @ApiBadRequestResponse({ description: "Dados inválidos ou estabelecimento não cadastrado" })
   @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
   @ApiForbiddenResponse({ description: "Requer perfil DOADOR" })
@@ -50,6 +54,7 @@ export class DonationsController {
   @UseGuards(AuthGuard("jwt"), RolesGuard)
   @Roles(Perfil.DOADOR)
   @ApiOperation({ summary: "Confirma a retirada de um lote reservado (perfil DOADOR)" })
+  @ApiOkResponse({ description: "Retirada confirmada (lote → RETIRADA)" })
   @ApiBadRequestResponse({ description: "A doação precisa estar reservada" })
   @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
   @ApiForbiddenResponse({ description: "Doação de outro estabelecimento ou perfil inválido" })

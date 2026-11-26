@@ -2,7 +2,7 @@ import { Controller, Get, Param, Patch, Query, UseGuards } from "@nestjs/common"
 import { AuthGuard } from "@nestjs/passport";
 import {
   ApiBearerAuth, ApiOperation, ApiTags,
-  ApiForbiddenResponse, ApiNotFoundResponse, ApiUnauthorizedResponse,
+  ApiOkResponse, ApiForbiddenResponse, ApiNotFoundResponse, ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { Perfil, StatusAprovacao } from "@prisma/client";
 import { Roles } from "../auth/roles.decorator";
@@ -21,6 +21,7 @@ export class EntitiesController {
   @Get()
   @Roles(Perfil.ADMIN)
   @ApiOperation({ summary: "Lista entidades (admin); use ?status=PENDENTE" })
+  @ApiOkResponse({ description: "Lista de entidades" })
   listar(@Query("status") status?: StatusAprovacao) {
     return this.entities.listar(status);
   }
@@ -28,6 +29,7 @@ export class EntitiesController {
   @Patch(":id/aprovar")
   @Roles(Perfil.ADMIN)
   @ApiOperation({ summary: "Aprova uma entidade (admin)" })
+  @ApiOkResponse({ description: "Entidade aprovada" })
   @ApiNotFoundResponse({ description: "Entidade não encontrada" })
   aprovar(@Param("id") id: string) {
     return this.entities.definirStatus(id, "APROVADA");
@@ -36,6 +38,7 @@ export class EntitiesController {
   @Patch(":id/recusar")
   @Roles(Perfil.ADMIN)
   @ApiOperation({ summary: "Recusa uma entidade (admin)" })
+  @ApiOkResponse({ description: "Entidade recusada" })
   @ApiNotFoundResponse({ description: "Entidade não encontrada" })
   recusar(@Param("id") id: string) {
     return this.entities.definirStatus(id, "RECUSADA");
