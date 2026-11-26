@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
-import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiOperation, ApiProperty, ApiTags } from "@nestjs/swagger";
 import { IsNotEmpty } from "class-validator";
 import { Perfil } from "@prisma/client";
 import { Roles } from "../auth/roles.decorator";
@@ -9,7 +9,9 @@ import { GetUser } from "../common/get-user.decorator";
 import { ReservationsService } from "./reservations.service";
 
 class CreateReservationDto {
-  @IsNotEmpty() donationId!: string;
+  @ApiProperty({ description: "ID do lote (doação) a ser reservado", example: "uuid-da-doacao" })
+  @IsNotEmpty()
+  donationId!: string;
 }
 
 @ApiTags("reservations")
