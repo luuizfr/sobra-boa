@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#fff;color:#0f172a}
+  #box{width:960px;padding:28px}
+  h2{font-size:17px;color:#195030;margin:0 0 18px}
+  .row{display:flex;align-items:stretch;gap:0}
+  .camada{flex:1;border:2px solid #1f7f45;border-radius:14px;padding:16px;background:#f0faf2}
+  .camada h3{margin:0 0 6px;font-size:15px;color:#1b6539}
+  .camada .t{font-size:12px;color:#334155}
+  .camada ul{margin:8px 0 0;padding-left:16px;font-size:11.5px;color:#475569}
+  .camada li{margin:2px 0}
+  .seta{display:flex;flex-direction:column;align-items:center;justify-content:center;width:140px;color:#1f7f45;font-weight:700;font-size:12px;text-align:center;padding:0 6px}
+  .seta .a{font-size:22px;line-height:1}
+  .tag{display:inline-block;margin-top:8px;font-size:10px;background:#dcf3e1;color:#1b6539;border-radius:999px;padding:2px 8px}
+  .docker{margin-top:16px;text-align:center;font-size:12px;color:#64748b}
+  .docker b{color:#195030}
+</style></head>
+<body>
+<div id="box">
+  <h2>Sobra Boa — Arquitetura da Solução (3 camadas)</h2>
+  <div class="row">
+    <div class="camada">
+      <h3>1. Cliente / Front-end</h3>
+      <div class="t">Navegador (desktop e celular)</div>
+      <ul>
+        <li>React + TypeScript + Vite</li>
+        <li>TailwindCSS (UI responsiva)</li>
+        <li>React Router + Context (auth)</li>
+        <li>Token JWT no navegador</li>
+      </ul>
+      <span class="tag">SPA responsiva</span>
+    </div>
+    <div class="seta">
+      <div class="a">⇄</div>
+      HTTP / JSON<br>REST + JWT
+    </div>
+    <div class="camada">
+      <h3>2. Back-end / API</h3>
+      <div class="t">Node.js + NestJS (REST)</div>
+      <ul>
+        <li>Controllers + Services</li>
+        <li>Auth JWT + guard por perfil</li>
+        <li>Regras de negócio</li>
+        <li>Swagger em /docs</li>
+      </ul>
+      <span class="tag">API REST :3000</span>
+    </div>
+    <div class="seta">
+      <div class="a">⇄</div>
+      Prisma ORM<br>(SQL)
+    </div>
+    <div class="camada">
+      <h3>3. Banco de Dados</h3>
+      <div class="t">PostgreSQL</div>
+      <ul>
+        <li>5 tabelas + relacionamentos</li>
+        <li>Migrations versionadas</li>
+        <li>Acesso via PrismaService</li>
+        <li>Dados de teste (seed)</li>
+      </ul>
+      <span class="tag">PostgreSQL :5432</span>
+    </div>
+  </div>
+  <div class="docker">Banco executado em container <b>Docker</b> (docker-compose) · comunicação Front ⇄ API via <b>CORS</b></div>
+</div>
+</body></html>
