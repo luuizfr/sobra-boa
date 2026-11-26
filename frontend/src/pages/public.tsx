@@ -7,6 +7,28 @@ import { useAuth } from "../lib/auth";
 import { homeDoUsuario } from "../components/ProtectedRoute";
 import { api, type Estatisticas } from "../lib/api";
 
+// ----- Máscaras de CNPJ e telefone (apenas dígitos) -----
+const soDigitos = (v: string) => v.replace(/\D/g, "");
+function mascaraCnpj(v: string) {
+  const d = soDigitos(v).slice(0, 14);
+  let r = d;
+  if (d.length > 2) r = d.slice(0, 2) + "." + d.slice(2);
+  if (d.length > 5) r = d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5);
+  if (d.length > 8) r = d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5, 8) + "/" + d.slice(8);
+  if (d.length > 12) r = d.slice(0, 2) + "." + d.slice(2, 5) + "." + d.slice(5, 8) + "/" + d.slice(8, 12) + "-" + d.slice(12);
+  return r;
+}
+function mascaraTelefone(v: string) {
+  const d = soDigitos(v).slice(0, 11);
+  if (!d) return "";
+  const ddd = d.slice(0, 2);
+  const num = d.slice(2);
+  if (d.length <= 2) return `(${d}`;
+  if (num.length <= 4) return `(${ddd}) ${num}`;
+  const corte = num.length >= 9 ? 5 : 4;
+  return `(${ddd}) ${num.slice(0, corte)}-${num.slice(corte)}`;
+}
+
 export function Landing() {
   const [stats, setStats] = useState<Estatisticas | null>(null);
   useEffect(() => {
@@ -151,6 +173,10 @@ export function Cadastro() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setErro("");
+    if (soDigitos(form.cnpj).length !== 14) {
+      setErro("CNPJ incompleto: informe os 14 dígitos.");
+      return;
+    }
     setEnviando(true);
     try {
       const u = await cadastrar({ ...form, perfil });
@@ -187,9 +213,9 @@ export function Cadastro() {
           <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
             <Field label="Nome de exibição"><input className={inputCls} value={form.nome} onChange={set("nome")} required placeholder="Nome curto" /></Field>
             <Field label="Razão social / Nome"><input className={inputCls} value={form.razaoSocial} onChange={set("razaoSocial")} required placeholder="Nome completo" /></Field>
-            <Field label="CNPJ"><input className={inputCls} value={form.cnpj} onChange={set("cnpj")} required placeholder="00.000.000/0000-00" /></Field>
+            <Field label="CNPJ"><input className={inputCls} value={form.cnpj} onChange={(e) => setForm({ ...form, cnpj: mascaraCnpj(e.target.value) })} inputMode="numeric" maxLength={18} required placeholder="00.000.000/0000-00" /></Field>
             <Field label="Responsável"><input className={inputCls} value={form.responsavel} onChange={set("responsavel")} required placeholder="Nome do responsável" /></Field>
-            <Field label="Telefone"><input className={inputCls} value={form.telefone} onChange={set("telefone")} placeholder="(19) 90000-0000" /></Field>
+            <Field label="Telefone"><input className={inputCls} value={form.telefone} onChange={(e) => setForm({ ...form, telefone: mascaraTelefone(e.target.value) })} inputMode="tel" maxLength={15} placeholder="(19) 90000-0000" /></Field>
             <Field label="Bairro"><input className={inputCls} value={form.bairro} onChange={set("bairro")} required placeholder="Ex.: Cambuí" /></Field>
             <div className="sm:col-span-2"><Field label="Endereço"><input className={inputCls} value={form.endereco} onChange={set("endereco")} required placeholder="Rua, número, cidade" /></Field></div>
             <Field label="E-mail"><input className={inputCls} type="email" value={form.email} onChange={set("email")} required placeholder="contato@exemplo.com" /></Field>
