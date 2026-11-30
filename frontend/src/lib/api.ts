@@ -13,11 +13,16 @@ async function requisicao<T>(metodo: string, caminho: string, corpo?: unknown): 
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(BASE + caminho, {
-    method: metodo,
-    headers,
-    body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(BASE + caminho, {
+      method: metodo,
+      headers,
+      body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+    });
+  } catch {
+    throw new Error("Não foi possível conectar à API. Verifique se o servidor está no ar (http://localhost:3000).");
+  }
 
   const texto = await res.text();
   const dados = texto ? JSON.parse(texto) : null;

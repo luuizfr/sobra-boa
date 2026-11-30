@@ -69,8 +69,11 @@ export function PainelDoador() {
 
 export function PublicarDoacao() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({
-    alimento: "", categoria: "", quantidade: "", pesoKg: "", validade: "", conservacao: "Ambiente", bairro: "", janelaInicio: "18:00", janelaFim: "20:00",
+  const [form, setForm] = useState(() => {
+    const d = new Date(Date.now() + 2 * 86400_000);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const limite = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return { alimento: "", categoria: "", quantidade: "", pesoKg: "", validade: "", conservacao: "Ambiente", bairro: "", janelaInicio: "18:00", janelaFim: "20:00", expiraEm: limite };
   });
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -84,6 +87,7 @@ export function PublicarDoacao() {
       await api.post("/donations", {
         ...form,
         pesoKg: form.pesoKg ? Number(form.pesoKg) : undefined,
+        expiraEm: form.expiraEm ? new Date(form.expiraEm).toISOString() : undefined,
       });
       navigate("/doador");
     } catch (err) {
@@ -116,6 +120,7 @@ export function PublicarDoacao() {
           <Field label="Bairro"><input className={inputCls} value={form.bairro} onChange={set("bairro")} required placeholder="Ex.: Cambuí" /></Field>
           <Field label="Retirada (início)"><input className={inputCls} type="time" value={form.janelaInicio} onChange={set("janelaInicio")} /></Field>
           <Field label="Retirada (fim)"><input className={inputCls} type="time" value={form.janelaFim} onChange={set("janelaFim")} /></Field>
+          <div className="sm:col-span-2"><Field label="Limite para retirada (após isso o lote expira)"><input className={inputCls} type="datetime-local" value={form.expiraEm} onChange={set("expiraEm")} /></Field></div>
           {erro && <p className="sm:col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">{erro}</p>}
           <div className="sm:col-span-2 flex gap-3">
             <button type="submit" disabled={enviando} className="rounded-xl bg-marca-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-marca-700 disabled:opacity-60">
