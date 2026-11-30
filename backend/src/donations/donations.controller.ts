@@ -49,6 +49,18 @@ export class DonationsController {
     return this.donations.criar(user.id, dto);
   }
 
+  @Post("expirar")
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard("jwt"), RolesGuard)
+  @Roles(Perfil.ADMIN)
+  @ApiOperation({ summary: "Expira os lotes vencidos agora (admin); também roda por agendamento a cada minuto" })
+  @ApiOkResponse({ description: "Quantidade de lotes expirados" })
+  @ApiUnauthorizedResponse({ description: "Token ausente ou inválido" })
+  @ApiForbiddenResponse({ description: "Requer perfil ADMIN" })
+  async expirar() {
+    return { expirados: await this.donations.expirarVencidos() };
+  }
+
   @Patch(":id/confirmar")
   @ApiBearerAuth()
   @UseGuards(AuthGuard("jwt"), RolesGuard)

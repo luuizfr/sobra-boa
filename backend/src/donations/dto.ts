@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsNotEmpty, IsNumber, IsOptional, Min } from "class-validator";
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, Min } from "class-validator";
 
 export class CreateDonationDto {
   @ApiProperty({ example: "Pães do dia (francês e caseiro)" })
@@ -28,4 +28,7 @@ export class CreateDonationDto {
 
   @ApiProperty({ example: "20:00" })
   @IsNotEmpty() janelaFim!: string;
+
+  @ApiPropertyOptional({ description: "Data/hora limite para retirada (ISO); após isso o lote expira", example: "2026-12-01T20:00:00.000Z" })
+  @IsOptional() @IsDateString() expiraEm?: string;
 }

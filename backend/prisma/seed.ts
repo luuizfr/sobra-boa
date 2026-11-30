@@ -70,15 +70,25 @@ async function main() {
 
   const estabId = doador.establishment!.id;
 
-  // Doações DISPONÍVEIS
+  // Doações DISPONÍVEIS (expiram em 2 dias)
+  const em2Dias = new Date(Date.now() + 2 * 86400_000);
   const disponiveis = [
     { alimento: "Pães do dia (francês e caseiro)", categoria: "Pães e massas", quantidade: "~8 kg", pesoKg: 8, validade: "Hoje", conservacao: "Ambiente", bairro: "Cambuí", janelaInicio: "18:00", janelaFim: "20:00" },
     { alimento: "Bananas e maçãs fora do padrão", categoria: "Hortifrúti", quantidade: "~12 kg", pesoKg: 12, validade: "2 dias", conservacao: "Ambiente", bairro: "Taquaral", janelaInicio: "17:00", janelaFim: "19:00" },
     { alimento: "Marmitas de almoço não vendidas", categoria: "Refeição pronta", quantidade: "15 porções", pesoKg: 9, validade: "Hoje", conservacao: "Refrigerado", bairro: "Centro", janelaInicio: "15:00", janelaFim: "16:00" },
   ];
   for (const l of disponiveis) {
-    await prisma.donation.create({ data: { ...l, establishmentId: estabId, status: "DISPONIVEL" } });
+    await prisma.donation.create({ data: { ...l, expiraEm: em2Dias, establishmentId: estabId, status: "DISPONIVEL" } });
   }
+
+  // Lote com a janela de retirada JÁ VENCIDA — o agendador o marcará como EXPIRADA
+  await prisma.donation.create({
+    data: {
+      alimento: "Salgados assados (sobra de ontem)", categoria: "Pães e massas", quantidade: "~4 kg", pesoKg: 4,
+      validade: "Ontem", conservacao: "Ambiente", bairro: "Centro", janelaInicio: "12:00", janelaFim: "14:00",
+      expiraEm: new Date(Date.now() - 3600_000), establishmentId: estabId, status: "DISPONIVEL",
+    },
+  });
 
   // Uma doação já RETIRADA (histórico/impacto com dado real)
   const retirada = await prisma.donation.create({

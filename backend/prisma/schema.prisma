@@ -82,6 +82,7 @@ model Donation {
   janelaInicio    String
   janelaFim       String
   status          StatusDoacao  @default(DISPONIVEL)
+  expiraEm        DateTime?
   retiradaEm      DateTime?
   establishment   Establishment @relation(fields: [establishmentId], references: [id])
   establishmentId String

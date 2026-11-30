@@ -2,6 +2,8 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { PrismaService } from "../prisma/prisma.service";
 import { CreateDonationDto } from "./dto";
 
+const EXPIRACAO_HORAS_PADRAO = Number(process.env.EXPIRACAO_HORAS ?? 48);
+
 @Injectable()
 export class DonationsService {
   constructor(private prisma: PrismaService) {}
@@ -22,7 +24,13 @@ export class DonationsService {
   async criar(userId: string, dto: CreateDonationDto) {
     const estab = await this.prisma.establishment.findUnique({ where: { userId } });
     if (!estab) throw new BadRequestException("Usuário não possui estabelecimento cadastrado");
-    return this.prisma.donation.create({ data: { ...dto, establishmentId: estab.id } });
+
+    // Define quando o lote expira: valor informado ou padrão (agora + N horas)
+    const expiraEm = dto.expiraEm
+      ? new Date(dto.expiraEm)
+      : new Date(Date.now() + EXPIRACAO_HORAS_PADRAO * 3600_000);
+
+    return this.prisma.donation.create({ data: { ...dto, expiraEm, establishmentId: estab.id } });
   }
 
   async listarMinhas(userId: string) {
@@ -47,5 +55,14 @@ export class DonationsService {
       await tx.reservation.updateMany({ where: { donationId }, data: { status: "RETIRADA" } });
       return tx.donation.update({ where: { id: donationId }, data: { status: "RETIRADA", retiradaEm: new Date() } });
     });
+  }
+
+  /** Expira lotes vencidos (DISPONIVEL ou RESERVADA com expiraEm no passado). */
+  async expirarVencidos() {
+    const r = await this.prisma.donation.updateMany({
+      where: { status: { in: ["DISPONIVEL", "RESERVADA"] }, expiraEm: { lt: new Date() } },
+      data: { status: "EXPIRADA" },
+    });
+    return r.count;
   }
 }
