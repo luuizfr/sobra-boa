@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/>
+<style>
+  body{margin:0;background:#0b1020;font-family:"Cascadia Code","Consolas",monospace}
+  #t{width:820px;padding:22px 24px;color:#d6deeb;font-size:13.5px;line-height:1.7}
+  .dim{color:#7c8aa5}.g{color:#49e08b}.b{color:#64b5f6}.y{color:#f6c343}.w{color:#eef2ff;font-weight:700}
+  .bar{display:inline-block;background:#143d2a;color:#49e08b;font-weight:700;padding:1px 8px;border-radius:4px}
+  .barf{display:inline-block;background:#3d1414;color:#ff6b6b;font-weight:700;padding:1px 8px;border-radius:4px}
+</style></head>
+<body><div id="t">
+<div class="dim">$ npm run test:e2e</div>
+<div class="dim">&gt; jest --config ./test/jest-e2e.json --runInBand</div>
+<br/>
+<div><span class="bar">PASS</span> <span class="w">test/app.e2e-spec.ts</span> <span class="dim">(9.1 s)</span></div>
+<div class="w">&nbsp;&nbsp;Sobra Boa — fluxo principal (e2e)</div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 1. cadastra e autentica o doador (JWT) <span class="dim">(256 ms)</span></div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 2. cadastra as entidades (nascem PENDENTES) <span class="dim">(168 ms)</span></div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 3. login do administrador (seed) <span class="dim">(79 ms)</span></div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 4. admin aprova a entidade <span class="dim">(31 ms)</span></div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 5. doador publica uma doação <span class="dim">(18 ms)</span></div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 6. BLOQUEIA reserva por entidade NÃO aprovada (403) <span class="dim">(10 ms)</span></div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 7. entidade aprovada reserva o lote (vira RESERVADA) <span class="dim">(28 ms)</span></div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 8. notifica o doador por e-mail (RF07) <span class="dim">(6 ms)</span></div>
+<div class="g">&nbsp;&nbsp;&nbsp;&nbsp;✓ 9. confirmação de retirada altera os indicadores (/stats) <span class="dim">(61 ms)</span></div>
+<br/>
+<div><span class="w">Test Suites:</span> <span class="g">1 passed</span>, 1 total</div>
+<div><span class="w">Tests:</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="g">9 passed</span>, 9 total</div>
+<div><span class="w">Time:</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;9.119 s</div>
+</div></body></html>
